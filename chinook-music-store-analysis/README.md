@@ -6,7 +6,7 @@ Final SQL project of the Break Into Tech Data Analytics Certificate Course.
 
 ## Overview
 
-Chinook is a digital music store. This project answers the questions a sales manager would ask: where customers are, how much each sales agent sells, and which genres, countries, and artists bring in the most revenue. It moves from simple filters to joins across up to five tables and grouped revenue rankings.
+Chinook is a digital music store. This project answers the questions a sales manager would ask: where customers are, how much each sales agent sells, and which genres, countries, and artists bring in the most revenue. It moves from simple filters to joins across up to four tables and grouped revenue rankings.
 
 ## Dataset
 
@@ -101,7 +101,7 @@ The full list of 17 queries is in [chinook_analysis.sql](chinook_analysis.sql).
 
 ## Skills demonstrated
 
-- Multi-table `INNER` and `LEFT` joins (up to 5 tables) with table aliases
+- Multi-table `INNER` and `LEFT` joins (up to 4 tables) with table aliases
 - String concatenation for readable names
 - Date filtering with `LIKE`
 - `GROUP BY` with `SUM` and `COUNT`, `ROUND`, and `DISTINCT`
