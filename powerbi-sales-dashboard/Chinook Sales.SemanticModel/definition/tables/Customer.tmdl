@@ -1,0 +1,67 @@
+/// Customer dimension. One row per Chinook customer. Country on the invoice matches this country for every invoice.
+table Customer
+	lineageTag: 3cb35105-ab3b-51a4-adff-1547740aded1
+
+	/// Customer key.
+	column CustomerId
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 015c0470-17cb-59bd-ac94-1794a8ed8bd0
+		summarizeBy: none
+		sourceColumn: CustomerId
+		annotation SummarizationSetBy = Automatic
+
+	/// Customer full name.
+	column Customer
+		dataType: string
+		lineageTag: ab93da00-5162-5960-bdd6-fe02c67e3d10
+		summarizeBy: none
+		sourceColumn: Customer
+		annotation SummarizationSetBy = Automatic
+
+	/// Customer city.
+	column City
+		dataType: string
+		lineageTag: 39f9a9c6-7ea5-5f92-aca2-6761eee62334
+		summarizeBy: none
+		sourceColumn: City
+		annotation SummarizationSetBy = Automatic
+
+	/// Customer state or region. Blank when the source value is null.
+	column State
+		dataType: string
+		lineageTag: dfd3976a-292d-50c0-a3a5-68004666909b
+		summarizeBy: none
+		sourceColumn: State
+		annotation SummarizationSetBy = Automatic
+
+	/// Customer country.
+	column Country
+		dataType: string
+		lineageTag: 45852b8e-d43f-54ac-acd1-d774f9e9432d
+		summarizeBy: none
+		dataCategory: Country
+		sourceColumn: Country
+		annotation SummarizationSetBy = Automatic
+
+	/// Postal code stored as text.
+	column PostalCode
+		dataType: string
+		lineageTag: 72a9fd47-8321-5b8f-a0a3-2a776ec67a61
+		summarizeBy: none
+		sourceColumn: PostalCode
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "customer.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"CustomerId", Int64.Type}, {"Customer", type text}, {"City", type text}, {"State", type text}, {"Country", type text}, {"PostalCode", type text}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

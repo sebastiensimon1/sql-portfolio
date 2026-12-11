@@ -1,0 +1,7 @@
+/// Full path of the data folder that holds the CSV files.
+/// Include a trailing slash. In this file, each backslash is written twice.
+/// Set the same path in Power BI Desktop under Transform data, Edit parameters.
+expression DataFolder = "C:\\ReplaceWithYourFolder\\powerbi-sales-dashboard\\data\\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 082222c8-9c24-5965-bf66-5b2ee62d346e
+
+	annotation PBI_ResultType = Text

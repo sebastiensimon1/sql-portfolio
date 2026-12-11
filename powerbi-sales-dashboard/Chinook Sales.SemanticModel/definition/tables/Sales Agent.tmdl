@@ -1,0 +1,58 @@
+/// Sales support agents who own customer accounts. The source has three agents.
+table 'Sales Agent'
+	lineageTag: 586f60ef-11ca-5d92-94d4-b66419b005a0
+
+	/// Employee key.
+	column EmployeeId
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 05528105-498d-55e8-873a-da3fa3dcb4d7
+		summarizeBy: none
+		sourceColumn: EmployeeId
+		annotation SummarizationSetBy = Automatic
+
+	/// Sales support agent name.
+	column Agent
+		dataType: string
+		lineageTag: 9ec39528-7d24-5211-8385-aa2c9171b462
+		summarizeBy: none
+		sourceColumn: Agent
+		annotation SummarizationSetBy = Automatic
+
+	/// Employee title.
+	column Title
+		dataType: string
+		lineageTag: 826798cc-2b73-5bef-990e-b3034ff02ffc
+		summarizeBy: none
+		sourceColumn: Title
+		annotation SummarizationSetBy = Automatic
+
+	/// Agent city.
+	column City
+		dataType: string
+		lineageTag: 28590ee8-9d80-5d7d-9338-955c8587ccdc
+		summarizeBy: none
+		sourceColumn: City
+		annotation SummarizationSetBy = Automatic
+
+	/// Agent country.
+	column Country
+		dataType: string
+		lineageTag: 3244155e-2bb7-5dcc-813e-99da8be2105b
+		summarizeBy: none
+		sourceColumn: Country
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Sales Agent' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "sales_agent.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"EmployeeId", Int64.Type}, {"Agent", type text}, {"Title", type text}, {"City", type text}, {"Country", type text}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

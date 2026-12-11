@@ -1,0 +1,110 @@
+/// Date dimension. Marked as the model date table so time intelligence functions have a continuous calendar.
+table Date
+	lineageTag: 1ce99d31-9ad2-5d3b-899c-6fa3a590d763
+	dataCategory: Time
+
+	/// Calendar date. One row per day from 2009-01-01 through 2013-12-31.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 804cab5e-85c7-5bf2-8a1c-1013ee2f66a8
+		summarizeBy: none
+		sourceColumn: Date
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Calendar year.
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a562ea4-b5b4-5bc7-a8d9-3d84254375a0
+		summarizeBy: none
+		sourceColumn: Year
+		annotation SummarizationSetBy = Automatic
+
+	/// Calendar quarter label, Q1 through Q4.
+	column Quarter
+		dataType: string
+		lineageTag: 630b1e28-d94e-505a-bcdc-337dd36905df
+		summarizeBy: none
+		sourceColumn: Quarter
+		annotation SummarizationSetBy = Automatic
+
+	/// Month number, 1 through 12. Sorts Month.
+	column MonthNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7543ce7b-d230-501d-b0fc-bba6407486ff
+		summarizeBy: none
+		sourceColumn: MonthNumber
+		annotation SummarizationSetBy = Automatic
+
+	/// Month name.
+	column Month
+		dataType: string
+		lineageTag: c6de095d-cb45-5acd-93f6-187cb89173dc
+		summarizeBy: none
+		sortByColumn: MonthNumber
+		sourceColumn: Month
+		annotation SummarizationSetBy = Automatic
+
+	/// Numeric year-month, yyyymm. Sorts Year Month.
+	column YearMonthNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7861ab2f-a197-5d7f-ab2c-95af3574c1d9
+		summarizeBy: none
+		sourceColumn: YearMonthNumber
+		annotation SummarizationSetBy = Automatic
+
+	/// Year and month label, yyyy-mm.
+	column 'Year Month'
+		dataType: string
+		lineageTag: 70dbed44-c062-5730-8b0f-2750b406cc11
+		summarizeBy: none
+		sortByColumn: YearMonthNumber
+		sourceColumn: YearMonth
+		annotation SummarizationSetBy = Automatic
+
+	/// Day of the month.
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 70e525d9-aed6-5aa3-aca7-a463671554f1
+		summarizeBy: none
+		sourceColumn: Day
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: 70c83ed0-25d7-51e3-bab5-59f671eb8142
+
+		level Year
+			lineageTag: 9a7f32ca-a4d3-55de-8b09-6136efc066be
+			column: Year
+
+		level Quarter
+			lineageTag: 24e37551-0b87-5b33-a92e-36a44f6af241
+			column: Quarter
+
+		level Month
+			lineageTag: 874f8516-58da-5058-ab5b-a1461794a592
+			column: Month
+
+		level Date
+			lineageTag: 9e0bd466-15d9-54ec-ba99-d0ce957e28a5
+			column: Date
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"MonthNumber", Int64.Type}, {"Month", type text}, {"YearMonthNumber", Int64.Type}, {"YearMonth", type text}, {"Day", Int64.Type}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
