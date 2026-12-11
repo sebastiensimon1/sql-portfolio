@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 *.db
 .venv/
+
+# Power BI Desktop local cache. Do not commit.
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

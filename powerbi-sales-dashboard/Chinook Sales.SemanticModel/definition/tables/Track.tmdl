@@ -1,0 +1,66 @@
+/// Product dimension at track grain. Album, artist, genre, and media type are denormalized onto the track.
+table Track
+	lineageTag: 74dbe496-bc5e-506a-a0c1-a59a4240dda7
+
+	/// Track key.
+	column TrackId
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: e84dce71-05d1-569e-bb55-7485349e60e1
+		summarizeBy: none
+		sourceColumn: TrackId
+		annotation SummarizationSetBy = Automatic
+
+	/// Track name.
+	column Track
+		dataType: string
+		lineageTag: 7752d508-f7dd-59e4-8db2-f6576ed2f4c0
+		summarizeBy: none
+		sourceColumn: Track
+		annotation SummarizationSetBy = Automatic
+
+	/// Album title.
+	column Album
+		dataType: string
+		lineageTag: 87ba8034-acbd-59c6-8477-9336f00b29c5
+		summarizeBy: none
+		sourceColumn: Album
+		annotation SummarizationSetBy = Automatic
+
+	/// Artist name.
+	column Artist
+		dataType: string
+		lineageTag: 1bb21cce-3f5a-5645-b804-16dcdd9a6bb9
+		summarizeBy: none
+		sourceColumn: Artist
+		annotation SummarizationSetBy = Automatic
+
+	/// Genre name.
+	column Genre
+		dataType: string
+		lineageTag: c9f68e33-81c1-5032-88b2-d8b0d7f381cf
+		summarizeBy: none
+		sourceColumn: Genre
+		annotation SummarizationSetBy = Automatic
+
+	/// Media type, such as MPEG audio file.
+	column 'Media Type'
+		dataType: string
+		lineageTag: 55acfbe6-f738-5f88-9ee0-7fad2946a443
+		summarizeBy: none
+		sourceColumn: MediaType
+		annotation SummarizationSetBy = Automatic
+
+	partition Track = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "track.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"TrackId", Int64.Type}, {"Track", type text}, {"Album", type text}, {"Artist", type text}, {"Genre", type text}, {"MediaType", type text}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

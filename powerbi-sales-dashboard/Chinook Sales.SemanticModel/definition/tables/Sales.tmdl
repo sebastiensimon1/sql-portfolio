@@ -1,0 +1,179 @@
+/// Fact table at invoice-line grain. Measures live here. Columns are hidden so the report uses the measures.
+table Sales
+	lineageTag: 1fd581f8-8d16-5f4f-a8a7-87cf96d2ebf2
+
+	/// Sum of invoice line amounts. Line amount is quantity times unit price.
+	measure 'Total Revenue' = SUM(Sales[LineAmount])
+		formatString: \$#,0.00
+		displayFolder: Sales
+		lineageTag: 897e626b-d59f-512b-963e-8f11ad27e82f
+
+	/// Distinct invoice count. An order is one invoice, not one invoice line.
+	measure 'Total Orders' = DISTINCTCOUNT(Sales[InvoiceId])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 8f370275-63cd-5903-a729-f498a16db37d
+
+	/// Sum of quantity. In this dataset every line has quantity 1, so this matches the line count.
+	measure 'Tracks Sold' = SUM(Sales[Quantity])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 9e40bfab-9541-5258-8279-6505f09feb24
+
+	/// Total Revenue divided by Total Orders.
+	measure 'Average Order Value' = DIVIDE([Total Revenue], [Total Orders])
+		formatString: \$#,0.00
+		displayFolder: Sales
+		lineageTag: 9ebc51db-e1ec-5f67-a0d0-e4f057742863
+
+	/// Distinct customers with at least one invoice line in the current filter.
+	measure 'Customer Count' = DISTINCTCOUNT(Sales[CustomerId])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: b7f16cef-5d00-5d66-b97a-a616ddf22aa1
+
+	/// Tracks Sold divided by Total Orders.
+	measure 'Tracks per Order' = DIVIDE([Tracks Sold], [Total Orders])
+		formatString: 0.00
+		displayFolder: Sales
+		lineageTag: 5088d129-80e6-54bc-a634-958f3a61d108
+
+	/// Total Revenue for the same dates one year earlier. Blank when those dates are outside the Date table.
+	measure 'Revenue Previous Year' = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR('Date'[Date]))
+		formatString: \$#,0.00
+		displayFolder: Time
+		lineageTag: 36f1a8f6-aeaf-5387-bbd1-7a837a7a582c
+
+	/// Change versus Revenue Previous Year, as a percent. Read it on the year table, where each row is one year.
+	measure 'Revenue YoY %' = DIVIDE([Total Revenue] - [Revenue Previous Year], [Revenue Previous Year])
+		formatString: 0.00%
+		displayFolder: Time
+		lineageTag: be0be05e-e91f-5a43-9f73-9ba47940f14c
+
+	/// Change versus the previous month, as a percent. Read it on the month table, where each row is one month.
+	measure 'Revenue MoM %' = VAR PriorMonth = CALCULATE([Total Revenue], DATEADD('Date'[Date], -1, MONTH)) RETURN DIVIDE([Total Revenue] - PriorMonth, PriorMonth)
+		formatString: 0.00%
+		displayFolder: Time
+		lineageTag: 2f7f86f2-29fe-5bfa-9c17-3b73c09c670b
+
+	/// Dense rank of Artist by Total Revenue, descending, inside the current slicer context.
+	measure 'Artist Rank' = IF(ISINSCOPE(Track[Artist]), RANKX(ALLSELECTED(Track[Artist]), [Total Revenue], , DESC, DENSE))
+		formatString: 0
+		displayFolder: Catalog
+		lineageTag: 33f27dc0-08c9-5972-adcf-299441c2f6c4
+
+	/// Total Revenue for artists ranked 1 to 10, otherwise blank. The artist bar chart uses this so only the top 10 remain.
+	measure 'Top 10 Artist Revenue' = VAR ArtistRank = RANKX(ALLSELECTED(Track[Artist]), [Total Revenue], , DESC, DENSE) RETURN IF(ArtistRank <= 10, [Total Revenue])
+		formatString: \$#,0.00
+		displayFolder: Catalog
+		lineageTag: 15eb67c0-a668-58d0-abef-20be4bab95b3
+
+	/// Share of Total Revenue after slicers, ignoring the row and column filters of the visual.
+	measure '% of Total Revenue' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED()))
+		formatString: 0.00%
+		displayFolder: Catalog
+		lineageTag: 1cad1998-eab2-5363-a652-dcc431de705a
+
+	/// Invoice line key. Grain of the fact table.
+	column InvoiceLineId
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: a4b6ef6f-7713-52d9-9e21-ff203daebe47
+		summarizeBy: none
+		sourceColumn: InvoiceLineId
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoice key. Total Orders counts distinct values.
+	column InvoiceId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f082bf80-e61a-569a-90b2-006d0cdb1dd3
+		summarizeBy: none
+		sourceColumn: InvoiceId
+		annotation SummarizationSetBy = Automatic
+
+	/// Foreign key to Customer.
+	column CustomerId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bbaf92e1-ef9b-5ea5-8897-2c64dbc7e590
+		summarizeBy: none
+		sourceColumn: CustomerId
+		annotation SummarizationSetBy = Automatic
+
+	/// Foreign key to Track.
+	column TrackId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a9387d6-6765-5c6a-a532-7c00b336756f
+		summarizeBy: none
+		sourceColumn: TrackId
+		annotation SummarizationSetBy = Automatic
+
+	/// Foreign key to Sales Agent. Comes from the customer support rep.
+	column EmployeeId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 332f2081-2609-5153-9ec0-1978fd3a561f
+		summarizeBy: none
+		sourceColumn: EmployeeId
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoice date. Relates to Date.
+	column InvoiceDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: c6bf7c59-ebb9-511d-91bb-e700d7b8fa46
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Units on the line. Tracks Sold sums this column.
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 2c6551f0-bc24-5829-96a1-fec26a0813b8
+		summarizeBy: sum
+		sourceColumn: Quantity
+		annotation SummarizationSetBy = Automatic
+
+	/// Unit price on the line.
+	column UnitPrice
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: 2fc50789-56f8-5c69-8d4d-92daba306860
+		summarizeBy: none
+		sourceColumn: UnitPrice
+		annotation SummarizationSetBy = Automatic
+
+	/// Quantity times unit price.
+	column LineAmount
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: c9d551d9-958c-56c6-9157-af6d717ce525
+		summarizeBy: sum
+		sourceColumn: LineAmount
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "sales.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"InvoiceLineId", Int64.Type}, {"InvoiceId", Int64.Type}, {"CustomerId", Int64.Type}, {"TrackId", Int64.Type}, {"EmployeeId", Int64.Type}, {"InvoiceDate", type date}, {"Quantity", Int64.Type}, {"UnitPrice", Currency.Type}, {"LineAmount", Currency.Type}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,15 @@
+relationship SalesToDate
+	fromColumn: Sales.InvoiceDate
+	toColumn: Date.Date
+
+relationship SalesToCustomer
+	fromColumn: Sales.CustomerId
+	toColumn: Customer.CustomerId
+
+relationship SalesToTrack
+	fromColumn: Sales.TrackId
+	toColumn: Track.TrackId
+
+relationship SalesToAgent
+	fromColumn: Sales.EmployeeId
+	toColumn: 'Sales Agent'.EmployeeId
